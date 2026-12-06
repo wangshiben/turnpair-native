@@ -20,8 +20,13 @@ test('original X11 clipboard supports UTF-8, ownership replacement, bounded read
     for (const text of ['你好 🌏\nsecond line', 'replacement', '', '测'.repeat(10000)]) {
       assert.equal(run('write', text).status, 0); const r = run('read'); assert.equal(r.status, 0, r.stderr); assert.equal(r.stdout, text);
     }
+    const limit = 'x'.repeat(32768);
+    assert.equal(run('write', limit).status, 0);
+    const boundary = run('read');
+    assert.equal(boundary.status, 0, boundary.stderr);
+    assert.equal(boundary.stdout, limit);
     assert.equal(run('write', 'x'.repeat(32769)).status, 3);
-    assert.equal(run('read').stdout, '测'.repeat(10000));
+    assert.equal(run('read').stdout, limit);
     display.kill(); await once(display, 'exit'); await delay(20);
   } finally { display.kill(); fs.rmSync(directory, { recursive: true, force: true }); }
 });

@@ -2,7 +2,9 @@
 // 自研 X11 剪贴板组件处理有大小限制的 UTF-8 文本，所用 libX11 遵循其宽松许可证。
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
-#include <sys/select.h>
+#include <errno.h>
+#include <limits.h>
+#include <poll.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -16,7 +18,13 @@
 #define LIMIT 32768
 static long long now_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC,&t); return (long long)t.tv_sec*1000+t.tv_nsec/1000000; }
 static int event_until(Display*d,XEvent*e,long long until) {
-  while(!XPending(d)) { long long left=until-now_ms(); if(left<=0)return 0; fd_set f;FD_ZERO(&f);FD_SET(ConnectionNumber(d),&f);struct timeval tv={left/1000,(left%1000)*1000};int r=select(ConnectionNumber(d)+1,&f,NULL,NULL,&tv);if(r<=0)return 0; }
+  while(!XPending(d)) {
+    long long left=until-now_ms();if(left<=0)return 0;
+    struct pollfd connection={.fd=ConnectionNumber(d),.events=POLLIN};
+    int r=poll(&connection,1,left>INT_MAX?INT_MAX:(int)left);
+    if(r<0&&errno==EINTR)continue;
+    if(r<=0||(connection.revents&(POLLERR|POLLHUP|POLLNVAL)))return 0;
+  }
   XNextEvent(d,e);return 1;
 }
 static int ignore_xerror(Display*d,XErrorEvent*e){(void)d;(void)e;return 0;}
