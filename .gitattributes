@@ -1,0 +1,2 @@
+# 在 Windows 和 Linux 上检出时都保留上游通知文件的原始字节。
+licenses/*.txt -text -whitespace

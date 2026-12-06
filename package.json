@@ -1,0 +1,15 @@
+{
+  "name": "shared-desktop-native",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:windows": "node scripts/build.mjs windows",
+    "build:linux": "node scripts/build.mjs linux",
+    "test": "node --test test/*.test.mjs"
+  }
+}
