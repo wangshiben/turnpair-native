@@ -1,11 +1,11 @@
-# rdp-native：远程桌面的原生采集与输入组件
+# TurnPair Native：远程桌面的原生采集与输入组件
 
-rdp-native 把桌面采集、手柄和剪贴板封装成独立的本地工具，供 rdp_forward 调用。工具运行时不依赖 Node.js；构建脚本需要 Node.js 22+，不需要 npm 依赖。
+turnpair-native 把桌面采集、手柄和剪贴板封装成独立的本地工具，供 turnpair 调用。工具运行时不依赖 Node.js；构建脚本需要 Node.js 22+，不需要 npm 依赖。
 
 Windows x64 工具通过系统 API 采集桌面、编码 H.264 和读取系统音频。Windows 与 Linux 都有虚拟手柄支持，Linux 还提供 X11 剪贴板工具。鉴权、会话和控制权由上层网关负责。
 
 
-独立的桌面原生组件仓库，供 `rdp_forward` 网关调用。运行时不需要 Node.js；下列构建脚本需要 Node.js 22+，没有 npm 依赖。
+独立的桌面原生组件仓库，供 `turnpair` 网关调用。运行时不需要 Node.js；下列构建脚本需要 Node.js 22+，没有 npm 依赖。
 
 | 源码 | 产物 | 职责 |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ node scripts/build.mjs windows /tmp/native-artifacts
 
 这些是由网关/Agent 启动的本地子进程，不提供鉴权服务或控制权管理。视频接收可信 stdin `key=value` 配置（url/token/pin/width/height/fps/bitrate/audio），通过 WSS 发 SDM1；手柄使用固定二进制报告和 JSONL 输出；剪贴板 CLI 为 `read`/`write`。配置示例及端到端安装仍在网关仓库。
 
-`rdp_forward` 以 Git submodule 固定本仓库提交，路径为 `native/desktop`。改动先在本仓库提交，再更新网关 gitlink 并跑跨组件回归。纯源码包应包含此提交的源码及通知，不能只打包 submodule 指针。
+`turnpair` 以 Git submodule 固定本仓库提交，路径为 `native/desktop`。改动先在本仓库提交，再更新网关 gitlink 并跑跨组件回归。纯源码包应包含此提交的源码及通知，不能只打包 submodule 指针。
 
 ## 许可与来源
 
